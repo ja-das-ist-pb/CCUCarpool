@@ -15,7 +15,8 @@ def init_user():
             name            TEXT NOT NULL,
             student_id      TEXT UNIQUE,
             department      TEXT,
-            created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            vertification_code INTEGER DEFAULT 0
         )
     """)
     conn.commit()
@@ -211,6 +212,41 @@ def join_user(req: CarpoolJoin):
         if cur.rowcount == 0:
             conn.rollback()
             raise ValueError("Can't Join: Seats are full")
+        conn.commit()
+    finally:
+        conn.close()
+
+def set_vertification_code(email: str, code: int) -> None:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("""
+            UPDATE user
+            SET vertification_code = ?
+            WHERE email = ?
+        """, (code, email))
+        conn.commit()
+    finally:
+        conn.close()
+
+def get_vertification_code(id: int) -> int:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute("SELECT vertification_code FROM user WHERE id = ?", (id,)).fetchone()
+    finally:
+        conn.close()
+    return dict(row)["vertification_code"]
+
+def reset_vertification_code(id: int) -> None:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("""
+            UPDATE user
+            SET vertification_code = 0
+            WHERE id = ?
+        """, (id,))
         conn.commit()
     finally:
         conn.close()

@@ -5,6 +5,7 @@ from . import crud
 import random
 from src.backend.model import *
 from datetime import datetime
+from crud import *
 
 
 def send_vertification_code(email: str):
@@ -18,9 +19,10 @@ def send_vertification_code(email: str):
         server.login(msg["From"], password)
         
         code = random.randint(100000, 999999)
+        set_vertification_code(email, code)
+
         msg.set_content(f"您好:\n\n驗證碼為: {code}\n\n謝謝")
         server.send_message(msg)
-    return str(code)
 
 def send_post_successful_message(req: CarpoolPost):
     email = crud.search_email(req.poster_id)

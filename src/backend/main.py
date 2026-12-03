@@ -5,7 +5,6 @@ from . import smtp
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
-EMAILVERTIFICATION_CODE = None
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,20 +21,21 @@ def apitest():
 
 @app.post("/vertify/email")
 def vertify_email(req: EmailVertification):
-    global EMAILVERTIFICATION_CODE
     if email_exist(req.email):
         return {"exist": True}
-    EMAILVERTIFICATION_CODE = smtp.send_vertification_code(req.email)
     return {"exist": False}
 
 @app.post("/vertify/code")
 def vertify_code(req: CodeVertification):
-    if (req.code == EMAILVERTIFICATION_CODE):
+    email_ver_code = get_vertification_code(req.user.id)
+    if (req.code == email_ver_code):
         retUser = create_user(req.user)
+        reset_vertification_code(req.user.id)
         return {"status": True,
                 "user": retUser}
     else:
-        return {"status": False}
+        return {"status": False,
+                "user": None}
 
 @app.post("/login")
 def login(req: LoginFormat):
