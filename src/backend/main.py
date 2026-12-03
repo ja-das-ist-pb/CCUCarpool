@@ -23,14 +23,16 @@ def apitest():
 def vertify_email(req: EmailVertification):
     if email_exist(req.email):
         return {"exist": True}
+    smtp.send_vertification_code(req.email)
     return {"exist": False}
 
 @app.post("/vertify/code")
 def vertify_code(req: CodeVertification):
-    email_ver_code = get_vertification_code(req.user.id)
-    if (req.code == email_ver_code):
+    email_ver_code = get_vertification_code(req.user.email)
+    print("ver_code:", email_ver_code)
+    if (req.code == email_ver_code and email_ver_code != 0):
         retUser = create_user(req.user)
-        reset_vertification_code(req.user.id)
+        change_vertification_code(req.user.email)
         return {"status": True,
                 "user": retUser}
     else:

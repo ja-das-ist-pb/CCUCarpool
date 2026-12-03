@@ -2,6 +2,7 @@ import bcrypt
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import tzdata
+from . import crud
 
 def generate_hash(passwd: str):
     passwd = passwd.encode("utf-8")
@@ -19,3 +20,9 @@ def to_db_time(dt: datetime) -> str:
 def from_db_time(s: str) -> datetime:
     """將資料庫的 UTC 字串還原為帶 UTC 時區的 datetime"""
     return datetime.strptime(s, DB_TIME_FORMAT).replace(tzinfo=timezone.utc)
+
+def set_code(email: str, code: int) -> None:
+    if not crud.is_unvertified_email_exist(email):
+        crud.set_vertification_code(email, code)
+    else:
+        crud.change_vertification_code(email, code=code)

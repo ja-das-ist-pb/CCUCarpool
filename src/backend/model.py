@@ -11,8 +11,7 @@ class User(BaseModel):
     name: str = Field(max_length=50)
     student_id: str | None = Field(default=None, max_length=20)
     department: str | None = Field(default=None, max_length=100)
-    created_at: datetime | None = None,
-    vertification_code: int = Field(default=0, ge=0)
+    created_at: datetime | None = None
 
     # @field_validator("email")
     # @classmethod
@@ -55,7 +54,7 @@ class EmailVertification(BaseModel):
     email: str
 
 class CodeVertification(BaseModel):
-    code: str
+    code: int
     user: User
 
 class LoginFormat(BaseModel):

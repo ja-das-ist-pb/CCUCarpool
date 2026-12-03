@@ -15,8 +15,7 @@ def init_user():
             name            TEXT NOT NULL,
             student_id      TEXT UNIQUE,
             department      TEXT,
-            created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            vertification_code INTEGER DEFAULT 0
+            created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     """)
     conn.commit()
@@ -57,6 +56,18 @@ def init_carpool_member():
                             CHECK (status IN ('joined', 'cancelled')),
             joined_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             UNIQUE (carpool_id, user_id)
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+def init_unvertified_email():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS unvertified_email (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            email               TEXT NOT NULL UNIQUE,
+            vertification_code  INTEGER NOT NULL DEFAULT 0
         )
     """)
     conn.commit()
@@ -221,7 +232,28 @@ def set_vertification_code(email: str, code: int) -> None:
     conn.row_factory = sqlite3.Row
     try:
         conn.execute("""
-            UPDATE user
+            INSERT INTO unvertified_email (email, vertification_code)
+            VALUES (?, ?)
+        """, (email, code))
+        conn.commit()
+    finally:
+        conn.close()
+
+def get_vertification_code(email: str) -> int:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute("SELECT vertification_code FROM unvertified_email WHERE email = ?", (email,)).fetchone()
+    finally:
+        conn.close()
+    return row[0] if row else 0
+
+def change_vertification_code(email: str, code= 0) -> None:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("""
+            UPDATE unvertified_email
             SET vertification_code = ?
             WHERE email = ?
         """, (code, email))
@@ -229,28 +261,16 @@ def set_vertification_code(email: str, code: int) -> None:
     finally:
         conn.close()
 
-def get_vertification_code(id: int) -> int:
+def is_unvertified_email_exist(email: str) -> bool:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     try:
-        row = conn.execute("SELECT vertification_code FROM user WHERE id = ?", (id,)).fetchone()
+        row = conn.execute("SELECT email FROM unvertified_email WHERE email = ?", (email,)).fetchone()
     finally:
         conn.close()
-    return dict(row)["vertification_code"]
-
-def reset_vertification_code(id: int) -> None:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    try:
-        conn.execute("""
-            UPDATE user
-            SET vertification_code = 0
-            WHERE id = ?
-        """, (id,))
-        conn.commit()
-    finally:
-        conn.close()
+    return True if row else False
 
 init_user()
 init_carpool()
 init_carpool_member()
+init_unvertified_email()

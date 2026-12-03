@@ -2,10 +2,10 @@ import smtplib
 from email.message import EmailMessage
 from src.backend.text import password
 from . import crud
+from . import utility
 import random
 from src.backend.model import *
 from datetime import datetime
-from crud import *
 
 
 def send_vertification_code(email: str):
@@ -19,7 +19,7 @@ def send_vertification_code(email: str):
         server.login(msg["From"], password)
         
         code = random.randint(100000, 999999)
-        set_vertification_code(email, code)
+        utility.set_code(email, code)
 
         msg.set_content(f"您好:\n\n驗證碼為: {code}\n\n謝謝")
         server.send_message(msg)
@@ -31,7 +31,7 @@ def send_post_successful_message(req: CarpoolPost):
     msg["To"] = email
     msg["Subject"] = "【CCU Carpool】已新增共乘"
     with smtplib.SMTP("smtp.gmail.com", 587) as server:
-        # server.set_debuglevel(1)
+        server.set_debuglevel(1)
         server.starttls()
         server.login(msg["From"], password)
         
@@ -49,4 +49,4 @@ Best Regards
         server.send_message(msg)
 
 
-# send_vertification_code("paulpb0725@alum.ccu.edu.tw")
+# send_vertification_code("u15530006@ccu.edu.tw")
