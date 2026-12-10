@@ -26,3 +26,8 @@ dist-ssr
 #password 
 src/backend/text.py
 src/backend/database/*
+
+.venv/
+__pycache__/
+*.pyc
+.env
