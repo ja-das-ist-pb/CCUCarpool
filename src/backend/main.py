@@ -3,12 +3,29 @@ from src.backend.model import *
 from src.backend.crud import *
 from . import smtp
 from fastapi.middleware.cors import CORSMiddleware
+import os
+from contextlib import asynccontextmanager
+from src.backend.crud import init_unvertified_email
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_unvertified_email()
+    yield
+
+app = FastAPI(lifespan=lifespan)
+
+origins = [
+    o.strip()
+    for o in os.getenv(
+        "CORS_ORIGINS",
+        "https://ccucarpool.me,https://www.ccucarpool.me",
+    ).split(",")
+    if o.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://ccucarpool.me", "https://www.ccucarpool.me"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

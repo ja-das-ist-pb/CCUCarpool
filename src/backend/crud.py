@@ -273,4 +273,3 @@ def is_unvertified_email_exist(email: str) -> bool:
 init_user()
 init_carpool()
 init_carpool_member()
-init_unvertified_email()
